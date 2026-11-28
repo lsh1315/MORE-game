@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#edf2ed">
+  <title>MORE! | 도형 개수 비교</title>
+  <style>:root { 
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #263f45;
+  background: #edf2ed;
+  font-synthesis: none;
+  --muted: #536a70;
+  --ink: #529e98;
+  --good: #30805e;
+  --bad: #b75060;
+  --paper: #fffdf7;
+  --accent: #dfa638;
+  --frame-edge: #a8bbb4;
+  --frame: #b2ccc2;
+  --frame-good: #87c6a4;
+  --frame-bad: #e4a4ac;
+  --time: #efb94f;
+  --time-low: #db7987;
+ }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: clamp(10px, 3vw, 32px); }
+button { font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid #397d77; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.app { width: min(100%, 860px); padding: clamp(18px, 3.5vw, 34px); background: var(--paper); border: 1px solid var(--frame-edge); border-radius: 14px; box-shadow: 0 4px 0 #d3dfd7; }
+.brand { display: flex; align-items: center; justify-content: space-between; font-weight: 900; font-size: 26px; letter-spacing: -1px; padding-bottom: 12px; border-bottom: 1px solid #dbe3db; margin-bottom: clamp(16px, 3vh, 26px); }
+.wordmark { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+.brand-mark { width: 26px; height: 25px; position: relative; display: inline-block; flex-shrink: 0; }
+.brand-mark i { position: absolute; background: var(--accent); border-radius: 50%; width: 11px; height: 11px; left: 0; top: 2px; }
+.brand-mark i:nth-child(2) { width: 14px; height: 14px; left: 10px; top: 0; }
+.brand-mark i:nth-child(3) { width: 10px; height: 10px; left: 8px; top: 14px; }
+.accent { color: var(--accent); }
+.sound-toggle { display: grid; place-items: center; width: 42px; height: 42px; color: #365c5e; background: #e2eee8; border: 1px solid #a8bbb4; border-radius: 9px; padding: 8px; }
+.sound-toggle svg { width: 24px; height: 24px; }
+.sound-toggle .sound-off { display: none; }
+.sound-toggle[aria-pressed="false"] { color: #68777b; background: #f0f2ee; }
+.sound-toggle[aria-pressed="false"] .sound-off { display: inline; }
+.sound-toggle[aria-pressed="false"] .sound-on { display: none; }
+.screen { width: 100%; }
+.intro { text-align: center; padding: 14px 0 20px; }
+h1 { font-size: clamp(24px, 5vw, 36px); line-height: 1.3; letter-spacing: -.045em; margin: 12px 0 14px; }
+.intro p { font-size: clamp(13px, 2.8vw, 16px); color: var(--muted); line-height: 1.7; margin: 0; }
+.intro-art { display: flex; justify-content: center; gap: 14px; margin: 25px auto 22px; }
+.intro-art svg { width: min(35%, 124px); aspect-ratio: 1; background: var(--frame); border: 1px solid var(--frame); border-radius: 5px; padding: 6px; }
+.intro-art rect { fill: #fffefb; stroke: none; }
+.intro-art circle { fill: var(--ink); }
+.rules { display: flex; justify-content: center; gap: 24px; margin-bottom: 22px; font-size: 14px; }
+.rules b { color: var(--good); margin-left: 3px; }
+.rules span:last-child b { color: var(--bad); }
+.primary { border: 1px solid #d9a342; border-radius: 9px; background: #efb94f; color: #263f45; padding: 12px 20px; min-height: 46px; width: min(100%, 240px); font-weight: 800; font-size: 16px; box-shadow: 0 3px 0 #d6a048; }
+.primary:hover { background: #f5c66b; }
+.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #d6a048; }
+.stats { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+.stats strong { font-size: 29px; margin-left: 6px; color: #263f45; font-variant-numeric: tabular-nums; }
+.level strong { font-size: 20px; color: #397d77; }
+.time-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; font-size: 13px; color: var(--muted); }
+.time-label strong { color: #263f45; font-variant-numeric: tabular-nums; }
+.time-track { height: 14px; border: 1px solid #dac9a7; border-radius: 7px; background: #f1e8d6; overflow: hidden; }
+.time-track > div { height: 100%; width: 100%; background: var(--time); transform-origin: left center; will-change: transform; }
+.time-track.low > div { background: var(--time-low); }
+.prompt { text-align: center; margin: 18px 0 14px; font-size: clamp(13px, 2.5vw, 16px); color: var(--muted); }
+.boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 3vw, 24px); max-width: min(100%, 730px, calc((100dvh - 300px)*2)); margin: auto; }
+.board { display: block; position: relative; padding: clamp(5px, 1vw, 7px); width: 100%; aspect-ratio: 1; min-width: 0;
+  border: 1px solid var(--frame); border-radius: 6px; background: var(--frame); color: var(--ink); }
+.board svg { display: block; width: 100%; height: 100%; pointer-events: none; background: #fffefb; border: 1px solid var(--frame); border-radius: 2px; }
+.board svg .shape-flat, .board svg circle { fill: currentColor; }
+.board:disabled { cursor: default; opacity: 1; }
+.board.correct { border-color: var(--frame-good); color: var(--good); background: var(--frame-good); }
+.board.correct svg { border-color: var(--frame-good); background: #fffefb; }
+.board.incorrect { border-color: var(--frame-bad); color: var(--bad); background: var(--frame-bad); }
+.board.incorrect svg { border-color: var(--frame-bad); background: #fffefb; }
+@media (hover: hover) { .board:not(:disabled):hover { background: #87b7aa; border-color: #87b7aa; } .board:not(:disabled):hover svg { border-color: #87b7aa; } }
+.feedback { text-align: center; height: 24px; margin-top: 12px; font-size: 14px; font-weight: 650; color: var(--good); }
+.feedback.bad { color: var(--bad); }
+.result { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 24px auto 32px; color: var(--muted); }
+.result strong { font-size: 72px; line-height: 1; color: #397d77; font-variant-numeric: tabular-nums; }
+.rotate-notice { display: none; }
+@media (orientation: portrait) and (max-width: 1024px) and (any-pointer: coarse) {
+  .app { display: none; }
+  .rotate-notice {
+    display: grid; justify-items: center; text-align: center; max-width: 380px; width: 100%; padding: 32px 20px;
+    background: var(--paper);
+    border: 1px solid var(--frame-edge); border-radius: 14px;
+    box-shadow: 0 4px 0 #d3dfd7;
+  }
+  .rotate-notice svg { width: 80px; height: 64px; color: #397d77; }
+  .rotate-notice h1 { font-size: 24px; margin: 15px 0 6px; }
+  .rotate-notice p { font-size: 14px; color: var(--muted); margin: 0; }
+  .rotate-notice small { font-size: 12px; margin-top: 14px; color: var(--muted); }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  body { padding: max(7px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(9px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .app { padding: 8px 18px; border-radius: 12px; }
+  .brand { margin-bottom: 5px; padding-bottom: 4px; font-size: 19px; }
+  .sound-toggle { width: 36px; height: 36px; padding: 5px; border-radius: 8px; }
+  .stats { margin-bottom: 3px; }
+  .stats strong { font-size: 21px; }
+  .time-label { margin-bottom: 3px; }
+  .time-track { height: 9px; }
+  .prompt { margin: 5px 0 7px; }
+  .boards { gap: 14px; max-width: min(100%, calc((100dvh - 174px)*2 + 14px)); }
+  .board { padding: 5px; border-radius: 5px; }
+  .feedback { margin-top: 5px; height: 18px; font-size: 12px; }
+  .intro-art { display: none; }
+  .intro { padding: 6px 0 12px; }
+  h1 { margin: 8px 0; }
+  .rules { margin: 12px 0; }
+  .result { margin: 12px auto; }
+  .result strong { font-size: 54px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .app { position: relative; }
+  .app:has(.play:not([hidden])) .brand { position: absolute; left: 18px; right: 18px; top: 8px; height: 36px; border: 0; margin: 0; padding: 0; pointer-events: none; }
+  .app:has(.play:not([hidden])) .wordmark { position: absolute; left: 50%; transform: translateX(-50%); }
+  .app:has(.play:not([hidden])) .sound-toggle { margin-left: auto; pointer-events: auto; }
+  .stats { min-height: 36px; align-items: center; padding-right: 50px; }
+}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <header class="brand"><span class="wordmark"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>MORE<span class="accent">!</span></span></span><button id="sound-toggle" class="sound-toggle" type="button" aria-label="효과음" aria-pressed="true" title="효과음 끄기">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 9h4l5-4v14l-5-4H3z"/>
+      <g class="sound-on"><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></g>
+      <g class="sound-off"><path d="m16 9 6 6m0-6-6 6"/></g>
+    </svg>
+  </button></header>
+  <section id="ready" class="screen intro">
+    <h1>어느 쪽이 더 많을까?</h1>
+    <p>크기가 아니라 개수를 비교하세요.<br>시간이 끝나기 전까지 최대한 많이 맞혀 보세요.</p>
+    <div class="intro-art" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><rect x=".5" y=".5" width="99" height="99"/><circle cx="28" cy="28" r="19"/><circle cx="72" cy="34" r="15"/><circle cx="48" cy="74" r="20"/></svg>
+      <svg viewBox="0 0 100 100"><rect x=".5" y=".5" width="99" height="99"/><circle cx="20" cy="20" r="12"/><circle cx="65" cy="25" r="19"/><circle cx="23" cy="56" r="15"/><circle cx="68" cy="71" r="18"/><circle cx="25" cy="86" r="9"/></svg>
+    </div>
+    <div class="rules"><span>정답 <b id="reward-label">+2초</b></span><span>오답 <b id="penalty-label">−5초</b></span></div>
+    <button class="primary" id="start">게임 시작</button>
+  </section>
+  <section id="playing" class="screen play" hidden>
+    <div class="stats"><div>점수 <strong id="score">0</strong></div><div class="level">레벨 <strong id="level">01</strong></div></div>
+    <div class="time-label"><span>남은 시간</span><strong id="seconds">30.0 s</strong></div>
+    <div class="time-track" role="progressbar" aria-label="남은 시간" aria-valuemin="0" aria-valuemax="30" id="time-track"><div id="time-fill"></div></div>
+    <p class="prompt">원이 더 많은 쪽을 선택하세요.</p>
+    <div class="boards">
+      <button class="board" id="left" aria-label="왼쪽 도형 선택"><svg viewBox="0 0 1 1" aria-hidden="true"></svg></button>
+      <button class="board" id="right" aria-label="오른쪽 도형 선택"><svg viewBox="0 0 1 1" aria-hidden="true"></svg></button>
+    </div>
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+  </section>
+  <section id="over" class="screen intro" hidden>
+    <h1>게임 종료</h1>
+    <div class="result"><span>최종 점수</span><strong id="final-score">0</strong></div>
+    <button class="primary" id="restart">다시 하기</button>
+  </section>
+</main>
+<aside class="rotate-notice" aria-label="가로 화면 안내">
+  <svg viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="30" y="8" width="29" height="48" rx="5" transform="rotate(90 44.5 32)"/>
+    <path d="M15 19A27 27 0 0 1 40 5M15 19l-2-9m2 9 9-2M66 45A27 27 0 0 1 40 59m26-14 2 9m-2-9-9 2"/>
+  </svg>
+  <h1>가로로 돌려 주세요</h1>
+  <p>MORE!는 가로 화면에서 플레이할 수 있어요.</p>
+  <small>화면 회전 잠금이 켜져 있다면 해제해 주세요.</small>
+</aside>
+<script>(function(){const modules={"config/game-config.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.GAME_CONFIG = void 0;
+exports.GAME_CONFIG = {
+    time: { initialSeconds: 30, maxSeconds: 30, drainRate: 1, correctRewardSeconds: 2, incorrectPenaltySeconds: 5 },
+    difficulty: [
+        { minScore: 0, count: [3, 6], difference: [2, 3] },
+        { minScore: 5, count: [6, 10], difference: [1, 3] },
+        { minScore: 10, count: [10, 16], difference: [1, 2] },
+        { minScore: 20, count: [16, 25], difference: [1, 1] },
+    ],
+    shape: { minRadius: .035, maxRadius: .25, minGap: .008, edgeGap: .012, targetArea: [.27, .38], layoutRetries: 16, maxPlacementAttempts: 200 },
+    transitionMs: 150,
+};
+
+},
+"core/difficulty-manager.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getDifficulty = getDifficulty;
+const game_config_js_1 = require("../config/game-config.js");
+function getDifficulty(score) {
+    const index = game_config_js_1.GAME_CONFIG.difficulty.reduce((level, rule, i) => score >= rule.minScore ? i : level, 0);
+    return { level: index + 1, ...game_config_js_1.GAME_CONFIG.difficulty[index] };
+}
+
+},
+"core/game-controller.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.GameController = void 0;
+const game_config_js_1 = require("../config/game-config.js");
+const difficulty_manager_js_1 = require("./difficulty-manager.js");
+const stage_generator_js_1 = require("./stage-generator.js");
+const time_manager_js_1 = require("./time-manager.js");
+class GameController {
+    rng;
+    state = { phase: 'READY', score: 0, remaining: game_config_js_1.GAME_CONFIG.time.initialSeconds, level: 1, stage: null, feedback: null };
+    lastTime = 0;
+    transitionUntil = 0;
+    nextId = 0;
+    constructor(rng = Math.random) {
+        this.rng = rng;
+    }
+    get snapshot() { return this.state; }
+    start(now) {
+        if (this.state.phase !== 'READY' && this.state.phase !== 'GAME_OVER')
+            return this.state;
+        this.state = { phase: 'PLAYING', score: 0, remaining: game_config_js_1.GAME_CONFIG.time.initialSeconds, level: 1, stage: (0, stage_generator_js_1.generateStage)(0, ++this.nextId, this.rng), feedback: null };
+        this.lastTime = now;
+        return this.state;
+    }
+    tick(now) {
+        if (this.state.phase !== 'PLAYING' && this.state.phase !== 'STAGE_TRANSITION')
+            return this.state;
+        const effective = Math.max(now, this.lastTime);
+        const remaining = (0, time_manager_js_1.drain)(this.state.remaining, effective - this.lastTime);
+        this.lastTime = effective;
+        this.state = { ...this.state, remaining };
+        if (remaining <= 0)
+            this.end();
+        else if (this.state.phase === 'STAGE_TRANSITION' && effective >= this.transitionUntil)
+            this.state = { ...this.state, phase: 'PLAYING', stage: (0, stage_generator_js_1.generateStage)(this.state.score, ++this.nextId, this.rng), feedback: null };
+        return this.state;
+    }
+    choose(side, stageId, now) {
+        this.tick(now);
+        if (this.state.phase !== 'PLAYING' || !this.state.stage || this.state.stage.id !== stageId)
+            return this.state;
+        const correct = side === this.state.stage.answer, score = this.state.score + Number(correct);
+        const remaining = (0, time_manager_js_1.reward)(this.state.remaining, correct);
+        this.state = { ...this.state, score, remaining, level: (0, difficulty_manager_js_1.getDifficulty)(score).level, feedback: { correct, side }, phase: 'STAGE_TRANSITION' };
+        if (remaining <= 0)
+            this.end();
+        else
+            this.transitionUntil = this.lastTime + game_config_js_1.GAME_CONFIG.transitionMs;
+        return this.state;
+    }
+    end() { this.state = { ...this.state, phase: 'GAME_OVER', remaining: 0 }; }
+}
+exports.GameController = GameController;
+
+},
+"core/game-state.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+
+},
+"core/shape-generator.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.fits = fits;
+exports.generateShapes = generateShapes;
+const game_config_js_1 = require("../config/game-config.js");
+const cfg = game_config_js_1.GAME_CONFIG.shape;
+const between = (rng, a, b) => a + (b - a) * rng();
+function fits(circle, others) {
+    const { x, y, radius: r } = circle;
+    return r >= cfg.minRadius && r <= cfg.maxRadius && x - r >= cfg.edgeGap - 1e-10 && x + r <= 1 - cfg.edgeGap + 1e-10 && y - r >= cfg.edgeGap - 1e-10 && y + r <= 1 - cfg.edgeGap + 1e-10 && others.every(c => Math.hypot(x - c.x, y - c.y) >= r + c.radius + cfg.minGap - 1e-10);
+}
+function radiiFor(count, area, rng) {
+    const weights = Array.from({ length: count }, () => between(rng, .65, 1.35));
+    const radii = (scale) => weights.map(w => Math.min(cfg.maxRadius, Math.max(cfg.minRadius, w * scale)));
+    let low = 0, high = 1;
+    for (let i = 0; i < 32; i++) {
+        const mid = (low + high) / 2;
+        if (radii(mid).reduce((a, r) => a + Math.PI * r * r, 0) < area)
+            low = mid;
+        else
+            high = mid;
+    }
+    return radii((low + high) / 2).sort((a, b) => b - a);
+}
+function fallback(count, rng) {
+    const cols = Math.ceil(Math.sqrt(count)), rows = Math.ceil(count / cols), cell = (1 - 2 * cfg.edgeGap) / Math.max(cols, rows);
+    const maxR = Math.min(cfg.maxRadius, cell * .43 - cfg.minGap / 2);
+    if (maxR < cfg.minRadius)
+        throw new Error('Shape count exceeds visible packing capacity');
+    const slots = Array.from({ length: cols * rows }, (_, i) => i);
+    for (let i = slots.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [slots[i], slots[j]] = [slots[j], slots[i]];
+    }
+    return slots.slice(0, count).map(i => {
+        const radius = between(rng, Math.max(cfg.minRadius, maxR * .65), maxR);
+        const wiggle = cell / 2 - radius - cfg.minGap / 2;
+        return { type: 'circle', x: .5 + (i % cols - (cols - 1) / 2) * cell + between(rng, -wiggle, wiggle), y: .5 + (Math.floor(i / cols) - (rows - 1) / 2) * cell + between(rng, -wiggle, wiggle), radius };
+    });
+}
+function generateShapes(count, rng = Math.random) {
+    if (!Number.isInteger(count) || count < 1)
+        throw new Error('Invalid shape count');
+    const area = between(rng, ...cfg.targetArea);
+    for (let retry = 0; retry < cfg.layoutRetries; retry++) {
+        const result = [];
+        for (const radius of radiiFor(count, area, rng)) {
+            let placed = false;
+            for (let attempt = 0; attempt < cfg.maxPlacementAttempts; attempt++) {
+                const edge = radius + cfg.edgeGap;
+                const circle = { type: 'circle', x: between(rng, edge, 1 - edge), y: between(rng, edge, 1 - edge), radius };
+                if (fits(circle, result)) {
+                    result.push(circle);
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed)
+                break;
+        }
+        if (result.length === count)
+            return result;
+    }
+    return fallback(count, rng);
+}
+
+},
+"core/stage-generator.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.generateStage = generateStage;
+const difficulty_manager_js_1 = require("./difficulty-manager.js");
+const shape_generator_js_1 = require("./shape-generator.js");
+function generateStage(score, id, rng = Math.random) {
+    const { count: [min, max], difference: [minDiff, maxDiff] } = (0, difficulty_manager_js_1.getDifficulty)(score);
+    const pairs = [];
+    for (let a = min; a <= max; a++)
+        for (let d = minDiff; d <= maxDiff; d++)
+            if (d > 0 && a + d <= max)
+                pairs.push([a, a + d]);
+    if (!pairs.length)
+        throw new Error('Invalid difficulty: no valid count pairs');
+    const [small, large] = pairs[Math.floor(rng() * pairs.length)];
+    const answer = rng() < .5 ? 'left' : 'right';
+    return { id, answer, left: (0, shape_generator_js_1.generateShapes)(answer === 'left' ? large : small, rng), right: (0, shape_generator_js_1.generateShapes)(answer === 'right' ? large : small, rng) };
+}
+
+},
+"core/time-manager.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.drain = drain;
+exports.reward = reward;
+const game_config_js_1 = require("../config/game-config.js");
+const config = game_config_js_1.GAME_CONFIG.time;
+function drain(remaining, elapsedMs) { return Math.max(0, remaining - Math.max(0, elapsedMs) / 1000 * config.drainRate); }
+function reward(remaining, correct) { return Math.max(0, Math.min(config.maxSeconds, remaining + (correct ? config.correctRewardSeconds : -config.incorrectPenaltySeconds))); }
+
+},
+"core/types.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+
+},
+"main.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const game_controller_js_1 = require("./core/game-controller.js");
+const game_renderer_js_1 = require("./ui/game-renderer.js");
+const input_handler_js_1 = require("./ui/input-handler.js");
+const game = new game_controller_js_1.GameController(), renderer = new game_renderer_js_1.GameRenderer();
+const refresh = () => renderer.render(game.snapshot);
+(0, input_handler_js_1.bindInput)(game, renderer, refresh);
+refresh();
+function frame(now) { game.tick(now); refresh(); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+document.addEventListener('visibilitychange', () => { game.tick(performance.now()); refresh(); });
+
+},
+"ui/game-renderer.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.GameRenderer = void 0;
+exports.element = element;
+const game_config_js_1 = require("../config/game-config.js");
+function element(id) { const result = document.getElementById(id); if (!result)
+    throw new Error(`Missing element ${id}`); return result; }
+class GameRenderer {
+    stageId = null;
+    previousPhase = null;
+    previousFeedback = null;
+    boards = { left: element('left'), right: element('right') };
+    constructor() { element('reward-label').textContent = `+${game_config_js_1.GAME_CONFIG.time.correctRewardSeconds}초`; element('penalty-label').textContent = `−${game_config_js_1.GAME_CONFIG.time.incorrectPenaltySeconds}초`; element('time-track').setAttribute('aria-valuemax', String(game_config_js_1.GAME_CONFIG.time.maxSeconds)); }
+    render(state) {
+        const active = state.phase === 'PLAYING' || state.phase === 'STAGE_TRANSITION';
+        if (state.phase !== this.previousPhase) {
+            element('ready').hidden = state.phase !== 'READY';
+            element('playing').hidden = !active;
+            element('over').hidden = state.phase !== 'GAME_OVER';
+            if (state.phase === 'GAME_OVER') {
+                element('final-score').textContent = String(state.score);
+                element('restart').focus();
+            }
+            this.previousPhase = state.phase;
+        }
+        if (!active)
+            return;
+        const score = String(state.score), level = String(state.level).padStart(2, '0'), seconds = `${state.remaining.toFixed(1)} s`;
+        for (const [id, value] of [['score', score], ['level', level], ['seconds', seconds]]) {
+            const node = element(id);
+            if (node.textContent !== value)
+                node.textContent = value;
+        }
+        element('time-fill').style.transform = `scaleX(${state.remaining / game_config_js_1.GAME_CONFIG.time.maxSeconds})`;
+        const track = element('time-track');
+        track.classList.toggle('low', state.remaining <= 5);
+        track.setAttribute('aria-valuenow', state.remaining.toFixed(1));
+        if (state.stage && state.stage.id !== this.stageId) {
+            this.stageId = state.stage.id;
+            this.draw('left', state.stage.left, state.stage.id);
+            this.draw('right', state.stage.right, state.stage.id);
+        }
+        for (const side of ['left', 'right']) {
+            const board = this.boards[side];
+            board.disabled = state.phase !== 'PLAYING';
+            board.classList.toggle('correct', state.feedback?.side === side && state.feedback.correct);
+            board.classList.toggle('incorrect', state.feedback?.side === side && !state.feedback.correct);
+        }
+        if (state.feedback !== this.previousFeedback) {
+            const feedback = element('feedback');
+            feedback.textContent = state.feedback ? (state.feedback.correct ? `정답! +${game_config_js_1.GAME_CONFIG.time.correctRewardSeconds}초` : `오답! −${game_config_js_1.GAME_CONFIG.time.incorrectPenaltySeconds}초`) : '';
+            feedback.classList.toggle('bad', state.feedback?.correct === false);
+            this.previousFeedback = state.feedback;
+        }
+    }
+    draw(side, shapes, stageId) {
+        const svg = this.boards[side].querySelector('svg');
+        const ns = 'http://www.w3.org/2000/svg';
+        const nodes = shapes.map(shape => {
+            const circle = document.createElementNS(ns, 'circle');
+            circle.setAttribute('cx', String(shape.x));
+            circle.setAttribute('cy', String(shape.y));
+            circle.setAttribute('r', String(shape.radius));
+            circle.setAttribute('class', 'shape-flat');
+            return circle;
+        });
+        svg.replaceChildren(...nodes);
+    }
+}
+exports.GameRenderer = GameRenderer;
+
+},
+"ui/input-handler.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.bindInput = bindInput;
+const game_renderer_js_1 = require("./game-renderer.js");
+const sound_player_js_1 = require("./sound-player.js");
+function bindInput(game, renderer, refresh) {
+    const sound = new sound_player_js_1.SoundPlayer();
+    const portraitMobile = window.matchMedia("(orientation: portrait) and (max-width: 1024px) and (any-pointer: coarse)");
+    const toggle = (0, game_renderer_js_1.element)('sound-toggle');
+    toggle.addEventListener('click', () => {
+        sound.setEnabled(!sound.isEnabled);
+        toggle.setAttribute('aria-pressed', String(sound.isEnabled));
+        toggle.title = sound.isEnabled ? '효과음 끄기' : '효과음 켜기';
+    });
+    const start = () => { sound.unlock(); game.start(performance.now()); refresh(); };
+    (0, game_renderer_js_1.element)('start').addEventListener('click', start);
+    (0, game_renderer_js_1.element)('restart').addEventListener('click', start);
+    const choose = (side, id) => { if (id === undefined || portraitMobile.matches)
+        return; const previous = game.snapshot.feedback; const state = game.choose(side, id, performance.now()); if (state.feedback && state.feedback !== previous)
+        sound.play(state.feedback.correct); refresh(); };
+    for (const side of ['left', 'right']) {
+        const board = renderer.boards[side];
+        let pointerStage;
+        board.addEventListener('pointerdown', () => { pointerStage = game.snapshot.stage?.id; });
+        board.addEventListener('pointercancel', () => { pointerStage = undefined; });
+        board.addEventListener('click', event => { choose(side, event.detail === 0 ? game.snapshot.stage?.id : pointerStage); pointerStage = undefined; });
+    }
+    window.addEventListener('keydown', event => { if (event.repeat || event.altKey || event.ctrlKey || event.metaKey)
+        return; const side = event.key === 'ArrowLeft' || event.key === '1' ? 'left' : event.key === 'ArrowRight' || event.key === '2' ? 'right' : null; if (side && game.snapshot.phase === 'PLAYING') {
+        event.preventDefault();
+        choose(side, game.snapshot.stage?.id);
+    } });
+}
+
+},
+"ui/sound-player.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.SoundPlayer = void 0;
+/** Browser-only, synthesized feedback. No audio files or network required. */
+class SoundPlayer {
+    context;
+    enabled = true;
+    voices = new Set();
+    get isEnabled() { return this.enabled; }
+    setEnabled(enabled) {
+        this.enabled = enabled;
+        if (enabled)
+            this.unlock();
+        else
+            for (const voice of this.voices) {
+                try {
+                    voice.stop();
+                }
+                catch { /* already stopped */ }
+            }
+    }
+    unlock() {
+        if (!this.enabled)
+            return;
+        try {
+            const Audio = window.AudioContext ?? window.webkitAudioContext;
+            if (!Audio)
+                return;
+            this.context ??= new Audio();
+            if (this.context.state !== 'running')
+                void this.context.resume().catch(() => { });
+        }
+        catch { /* Audio is optional; game remains playable. */ }
+    }
+    play(correct) {
+        if (!this.enabled)
+            return;
+        this.unlock();
+        const context = this.context;
+        if (!context || context.state === 'closed')
+            return;
+        try {
+            const start = context.currentTime + 0.006;
+            if (correct) {
+                this.tone(context, 659.25, start, 0.075, 'sine', 0.15);
+                this.tone(context, 987.77, start + 0.065, 0.115, 'sine', 0.13);
+            }
+            else {
+                this.tone(context, 330, start, 0.075, 'triangle', 0.12);
+                this.tone(context, 196, start + 0.065, 0.115, 'triangle', 0.12);
+            }
+        }
+        catch { /* Unsupported or interrupted audio must not affect input. */ }
+    }
+    tone(context, frequency, start, duration, type, volume) {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = type;
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        this.voices.add(oscillator);
+        oscillator.onended = () => { this.voices.delete(oscillator); oscillator.disconnect(); gain.disconnect(); };
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.01);
+    }
+}
+exports.SoundPlayer = SoundPlayer;
+
+}},cache={};function load(id){if(cache[id])return cache[id].exports;const m={exports:{}};cache[id]=m;modules[id](p=>{const parts=id.split('/');parts.pop();for(const bit of p.split('/')){if(bit==='..')parts.pop();else if(bit!=='.')parts.push(bit);}return load(parts.join('/'));},m,m.exports);return m.exports;}load('main.js');})();</script>
+</body>
+</html>
