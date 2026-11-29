@@ -238,7 +238,7 @@ h1 { font-size: clamp(24px, 5vw, 36px); line-height: 1.3; letter-spacing: -.045e
     <div id="feedback" class="feedback" role="status" aria-live="polite"></div></div>
   </section>
   <section id="over" class="screen intro" hidden>
-    <h1>게임 종료</h1>
+    <h1 id="result-heading" tabindex="-1">게임 종료</h1>
     <div class="result"><span>최종 점수</span><strong id="final-score">0</strong></div>
     <div class="end-actions"><button class="primary" id="restart">다시 하기</button><button class="secondary" id="home">모드 선택</button></div>
   </section>
@@ -648,7 +648,7 @@ class GameRenderer {
             element('over').hidden = state.phase !== 'GAME_OVER';
             if (state.phase === 'GAME_OVER') {
                 element('final-score').textContent = String(state.score);
-                element('restart').focus();
+                element('result-heading').focus({ preventScroll: true });
             }
             this.previousPhase = state.phase;
         }
@@ -716,45 +716,100 @@ const game_renderer_js_1 = require("./game-renderer.js");
 const sound_player_js_1 = require("./sound-player.js");
 function bindInput(game, renderer, refresh) {
     const sound = new sound_player_js_1.SoundPlayer();
-    const portraitMobile = window.matchMedia("(orientation: portrait) and (max-width: 1024px) and (any-pointer: coarse)");
+    const portraitMobile = window.matchMedia('(orientation: portrait) and (max-width: 1024px) and (any-pointer: coarse)');
     const toggle = (0, game_renderer_js_1.element)('sound-toggle');
+    const startButton = (0, game_renderer_js_1.element)('start');
+    const restart = (0, game_renderer_js_1.element)('restart');
+    const home = (0, game_renderer_js_1.element)('home');
+    const actions = new Set([startButton, restart, home, toggle]);
+    for (const board of [...Object.values(renderer.boards), ...Object.values(renderer.flatBoards)])
+        actions.add(board);
+    const action = (target) => target instanceof Element ? target.closest('button') : null;
+    let press = null;
+    const matches = (p, button) => {
+        const state = game.snapshot;
+        return p.button === button && !p.consumed && p.state.phase === state.phase &&
+            p.state.mode === state.mode && p.state.stage?.id === state.stage?.id;
+    };
+    document.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0)
+            return;
+        const button = action(event.target);
+        press = button && actions.has(button) && !button.disabled
+            ? { button, pointerId: event.pointerId, state: game.snapshot, consumed: false } : null;
+    }, true);
+    document.addEventListener('pointercancel', event => {
+        if (press?.pointerId === event.pointerId)
+            press = null;
+    }, true);
+    // A touch can synthesize a click on a different element after a screen change.
+    // Only accept pointer clicks originating on the same action in the same state.
+    document.addEventListener('click', event => {
+        const button = action(event.target);
+        if (!button || !actions.has(button))
+            return;
+        const pointerClick = event.detail > 0 || (event instanceof PointerEvent && !!event.pointerType);
+        if (!pointerClick)
+            return; // Native keyboard and assistive-technology activation.
+        const valid = press !== null && matches(press, button);
+        press = null;
+        if (!valid) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }, true);
     toggle.addEventListener('click', () => {
         sound.setEnabled(!sound.isEnabled);
         toggle.setAttribute('aria-pressed', String(sound.isEnabled));
         toggle.title = sound.isEnabled ? '효과음 끄기' : '효과음 켜기';
     });
     const start = (mode) => { sound.unlock(); game.start(performance.now(), mode); refresh(); };
-    (0, game_renderer_js_1.element)('start').addEventListener('click', () => start(document.querySelector('input[name=game-mode]:checked').value === '3d' ? '3d' : '2d'));
-    (0, game_renderer_js_1.element)('restart').addEventListener('click', () => start(game.snapshot.mode));
-    (0, game_renderer_js_1.element)('home').addEventListener('click', () => { game.home(); refresh(); (0, game_renderer_js_1.element)('start').focus(); });
-    const choose = (side, id) => { if (id === undefined || portraitMobile.matches)
-        return; const previous = game.snapshot.feedback; const state = game.choose(side, id, performance.now()); if (state.feedback && state.feedback !== previous)
-        sound.play(state.feedback.correct); refresh(); };
+    startButton.addEventListener('click', () => {
+        if (game.snapshot.phase === 'READY')
+            start(document.querySelector('input[name=game-mode]:checked').value === '3d' ? '3d' : '2d');
+    });
+    restart.addEventListener('click', () => { if (game.snapshot.phase === 'GAME_OVER')
+        start(game.snapshot.mode); });
+    home.addEventListener('click', () => { if (game.snapshot.phase !== 'GAME_OVER')
+        return; game.home(); refresh(); startButton.focus(); });
+    const choose = (side, id) => {
+        if (id === undefined || portraitMobile.matches || game.snapshot.phase !== 'PLAYING')
+            return;
+        const previous = game.snapshot.feedback;
+        const state = game.choose(side, id, performance.now());
+        if (state.feedback && state.feedback !== previous)
+            sound.play(state.feedback.correct);
+        refresh();
+    };
     for (const mode of ['2d', '3d'])
         for (const side of ['left', 'right']) {
             const board = (mode === '3d' ? renderer.boards : renderer.flatBoards)[side];
-            let pointerStage;
-            board.addEventListener('pointerdown', () => { pointerStage = game.snapshot.mode === mode ? game.snapshot.stage?.id : undefined; });
             board.addEventListener('pointerup', event => {
-                if (event.pointerType !== 'touch' || game.snapshot.mode !== mode)
+                if (event.pointerType !== 'touch' || !event.isPrimary || game.snapshot.mode !== mode || !press || press.pointerId !== event.pointerId || !matches(press, board))
                     return;
                 const rect = board.getBoundingClientRect();
-                if (event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom)
-                    choose(side, pointerStage);
+                if (event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom) {
+                    const id = press.state.stage?.id;
+                    press.consumed = true;
+                    choose(side, id);
+                }
             });
-            board.addEventListener('pointercancel', () => { pointerStage = undefined; });
-            board.addEventListener('click', event => {
-                if (game.snapshot.mode !== mode)
-                    return;
-                choose(side, event.detail === 0 ? game.snapshot.stage?.id : pointerStage);
-                pointerStage = undefined;
-            });
+            board.addEventListener('click', () => { if (game.snapshot.mode === mode)
+                choose(side, game.snapshot.stage?.id); });
         }
-    window.addEventListener('keydown', event => { if ((event.target instanceof HTMLInputElement) || event.repeat || event.altKey || event.ctrlKey || event.metaKey)
-        return; const side = event.key === 'ArrowLeft' || event.key === '1' ? 'left' : event.key === 'ArrowRight' || event.key === '2' ? 'right' : null; if (side && game.snapshot.phase === 'PLAYING') {
-        event.preventDefault();
-        choose(side, game.snapshot.stage?.id);
-    } });
+    window.addEventListener('keydown', event => {
+        if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            return;
+        }
+        if ((event.target instanceof HTMLInputElement) || event.repeat || event.altKey || event.ctrlKey || event.metaKey)
+            return;
+        const side = event.key === 'ArrowLeft' || event.key === '1' ? 'left' : event.key === 'ArrowRight' || event.key === '2' ? 'right' : null;
+        if (side && game.snapshot.phase === 'PLAYING') {
+            event.preventDefault();
+            choose(side, game.snapshot.stage?.id);
+        }
+    });
 }
 
 },
@@ -807,8 +862,8 @@ class SoundPlayer {
                 this.tone(context, 987.77, start + 0.065, 0.115, 'sine', 0.13);
             }
             else {
-                this.tone(context, 330, start, 0.075, 'triangle', 0.12);
-                this.tone(context, 196, start + 0.065, 0.115, 'triangle', 0.12);
+                this.tone(context, 330, start, 0.075, 'triangle', 0.156);
+                this.tone(context, 196, start + 0.065, 0.115, 'triangle', 0.156);
             }
         }
         catch { /* Unsupported or interrupted audio must not affect input. */ }
