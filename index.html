@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#edf2ed">
-  <title>MORE! | 도형 개수 비교</title>
+  <title>MORE! | 2D / 3D 개수 비교</title>
   <style>:root { 
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #263f45;
@@ -121,16 +121,90 @@ h1 { font-size: clamp(24px, 5vw, 36px); line-height: 1.3; letter-spacing: -.045e
   .app:has(.play:not([hidden])) .sound-toggle { margin-left: auto; pointer-events: auto; }
   .stats { min-height: 36px; align-items: center; padding-right: 50px; }
 }
+/* MORE! 3D */
+.mode { font-size: 11px; font-weight: 850; letter-spacing: .05em; color: #397d77; background: #e0eee7; border: 1px solid #a8c4b9; border-radius: 5px; padding: 3px 6px; margin-left: 7px; vertical-align: middle; }
+.cube-preview svg { background: transparent; border: none; padding: 0; width: min(36%,150px); aspect-ratio: 140/110; }
+.cube-preview circle { fill: #62a99f; }
+.boards { max-width: min(100%, 750px, calc((100dvh - 330px)*2 + 16px)); gap: clamp(12px,3vw,24px); }
+.cube-panel { min-width: 0; display: grid; gap: 4px; }
+.cube { display:block; width:100%; aspect-ratio:1; background: radial-gradient(ellipse at center,#edf6ef 0%,#fffdf7 75%); border:1px solid #d5e4db; border-radius:10px; touch-action:none; user-select:none; cursor:grab; outline-offset:2px; }
+.cube.dragging { cursor:grabbing; }
+.sphere { opacity:var(--ball-opacity,.68); }
+.board.choice { aspect-ratio:auto; padding:9px 6px; min-height:44px; border-radius:7px; background:#dcebe4; color:#315f5d; font-weight:800; border:1px solid #a8c6b8; box-shadow:0 2px 0 #b8d0c4; }
+.board.choice.correct { background:#a6d9b8;color:#226242;border-color:#75b68c; }
+.board.choice.incorrect { background:#f0b7bc;color:#8c3346;border-color:#d78d99; }
+@media(hover:hover){.board.choice:not(:disabled):hover{background:#bfded1;}}
+.opacity-control { display:flex; align-items:center; justify-content:center; gap:9px; font-size:12px; color:var(--muted); margin:12px 0 0; }
+.opacity-control input { width:clamp(70px,22vw,150px); accent-color:#529e98; margin:0; min-height:24px; }
+.opacity-hint { color:#728980; }
+@media(max-height:540px) and (orientation:landscape){
+  .boards { max-width:min(100%,calc((100dvh - 204px)*2 + 14px));gap:14px; }
+  .cube-panel { gap:3px; }
+  .board.choice { min-height:36px;padding:5px 4px;font-size:13px; }
+  .opacity-control { margin:3px 0 0;font-size:11px;gap:6px; }
+  .opacity-control input { min-height:18px; }
+  .feedback { margin-top:2px; }
+}
+
+.cube:focus { outline:none; }
+.cube:focus-visible { outline:2px solid #397d77; }
+@media(max-height:540px) and (orientation:landscape){
+  .play-footer { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:4px; }
+  .play-footer .opacity-control { margin:0; }
+  .play-footer .feedback { margin:0; min-width:85px; }
+  .boards { max-width:min(100%,calc((100dvh - 207px)*2 + 14px)); }
+}
+/* Unified mode selection */
+.mode-picker { border:0; padding:0; margin:24px auto 20px; max-width:420px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.mode-picker legend { margin:0 auto 9px; color:var(--muted); font-size:13px; font-weight:700; }
+.mode-card { position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.mode-card input { position:absolute; width:1px; height:1px; opacity:0; }
+.mode-card-body { position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; background:#fffefa; border:1px solid #b2ccc2; border-radius:10px; padding:12px 6px 14px; color:#397d77; }
+.mode-card-body svg { display:block; width: min(100%,140px); height:96px; }
+.mode-card-body strong { font-size:22px; letter-spacing:-.04em; }
+.mode-card-body small { color:var(--muted); font-size:12px; }
+.mode-card input:checked + .mode-card-body { background:#e6f1e9; border:2px solid #529e98; padding:11px 5px 13px; }
+.mode-card input:checked + .mode-card-body::after { content:'✓'; position:absolute; top:8px; right:8px; width:21px; height:21px; display:grid; place-items:center; border-radius:50%; background:#397d77; color:white; font-size:13px; }
+.mode-card input:focus-visible + .mode-card-body { outline:2px solid #397d77; outline-offset:3px; }
+.end-actions { display:flex; justify-content:center; gap:10px; margin:auto; max-width:420px; }
+.secondary { width:min(100%,240px); border:1px solid #a8c6b8; border-radius:9px; background:#e2eee8; color:#315f5d; font-weight:800; min-height:46px; padding:10px; box-shadow:0 3px 0 #b8d0c4; }
+.flat-boards { max-width:min(100%,730px,calc((100dvh - 300px)*2)); }
+@media(max-height:540px) and (orientation:landscape){
+ .mode-picker { margin:8px auto 10px; max-width:330px; gap:10px; }
+ .mode-picker legend { margin-bottom:4px; font-size:11px; }
+ .mode-card-body { padding:4px 5px 6px; gap:1px; }
+ .mode-card input:checked + .mode-card-body { padding:3px 4px 5px; }
+ .mode-card-body svg { height:55px; }
+ .mode-card-body strong { font-size:17px; }
+ .mode-card-body small { font-size:10px; }
+ .intro p { line-height:1.35; }
+ .intro h1 { font-size:23px; }
+ .intro .rules { margin:8px 0; }
+ .intro .primary,.intro .secondary { min-height:38px; padding:7px 12px; }
+ .flat-boards { max-width:min(100%,calc((100dvh - 174px)*2 + 14px)); }
+}
+@media(max-height:540px) and (orientation:landscape){
+ #ready { padding:0 0 6px; }
+ #ready h1 { margin:4px 0 5px; }
+ #ready p { font-size:13px; line-height:1.3; }
+ #ready p br { display:none; }
+ .mode-picker { max-width:460px; margin:9px auto; }
+ .mode-card-body { display:grid; grid-template-columns:72px 1fr; grid-template-rows:24px 20px; column-gap:5px; text-align:left; padding:7px 9px; }
+ .mode-card input:checked + .mode-card-body { padding:6px 8px; }
+ .mode-card-body svg { grid-row:1/3; height:44px; width:72px; }
+ .mode-card-body small { align-self:start; }
+ .mode-card input:checked + .mode-card-body::after { width:16px;height:16px;top:4px;right:4px;font-size:10px; }
+}
+
+.board { touch-action:none; }
 </style>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <script defer src="./register.js"></script>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png">
 </head>
 <body>
 <main class="app" id="app">
-  <header class="brand"><span class="wordmark"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>MORE<span class="accent">!</span></span></span><button id="sound-toggle" class="sound-toggle" type="button" aria-label="효과음" aria-pressed="true" title="효과음 끄기">
+  <header class="brand"><span class="wordmark"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>MORE<span class="accent">!</span><small class="mode" id="mode-badge" hidden>2D</small></span></span><button id="sound-toggle" class="sound-toggle" type="button" aria-label="효과음" aria-pressed="true" title="효과음 끄기">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 9h4l5-4v14l-5-4H3z"/>
       <g class="sound-on"><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></g>
@@ -139,11 +213,11 @@ h1 { font-size: clamp(24px, 5vw, 36px); line-height: 1.3; letter-spacing: -.045e
   </button></header>
   <section id="ready" class="screen intro">
     <h1>어느 쪽이 더 많을까?</h1>
-    <p>크기가 아니라 개수를 비교하세요.<br>시간이 끝나기 전까지 최대한 많이 맞혀 보세요.</p>
-    <div class="intro-art" aria-hidden="true">
-      <svg viewBox="0 0 100 100"><rect x=".5" y=".5" width="99" height="99"/><circle cx="28" cy="28" r="19"/><circle cx="72" cy="34" r="15"/><circle cx="48" cy="74" r="20"/></svg>
-      <svg viewBox="0 0 100 100"><rect x=".5" y=".5" width="99" height="99"/><circle cx="20" cy="20" r="12"/><circle cx="65" cy="25" r="19"/><circle cx="23" cy="56" r="15"/><circle cx="68" cy="71" r="18"/><circle cx="25" cy="86" r="9"/></svg>
-    </div>
+    <p>크기가 아니라 개수를 비교하세요.<br> 시간이 끝나기 전까지 최대한 많이 맞혀 보세요.</p>
+    <fieldset class="mode-picker"><legend>게임 모드</legend>
+      <label class="mode-card"><input type="radio" name="game-mode" value="2d" checked><span class="mode-card-body"><svg viewBox="0 0 140 100" aria-hidden="true"><rect x="33" y="10" width="74" height="74" rx="3" fill="#fffdf7" stroke="#a5bfb3" stroke-width="4"/><g fill="#529e98"><circle cx="52" cy="30" r="12"/><circle cx="87" cy="35" r="14"/><circle cx="60" cy="65" r="10"/><circle cx="88" cy="68" r="7"/></g></svg><strong>2D</strong><small>평면에서 개수 비교</small></span></label>
+      <label class="mode-card"><input type="radio" name="game-mode" value="3d"><span class="mode-card-body"><svg viewBox="0 0 140 100" aria-hidden="true"><path d="M31 29 73 9 111 30 111 72 69 92 31 71Z M31 29 69 50 111 30 M69 50V92" fill="#e4f3ec" stroke="#81a89b" stroke-width="1.7" stroke-linejoin="round"/><g fill="#62a99f" stroke="#3c817b" stroke-width="1.2" opacity=".8"><circle cx="64" cy="32" r="12"/><circle cx="50" cy="58" r="13"/><circle cx="79" cy="54" r="14"/><circle cx="91" cy="72" r="9"/></g></svg><strong>3D</strong><small>회전하며 개수 비교</small></span></label>
+    </fieldset>
     <div class="rules"><span>정답 <b id="reward-label">+2초</b></span><span>오답 <b id="penalty-label">−5초</b></span></div>
     <button class="primary" id="start">게임 시작</button>
   </section>
@@ -151,17 +225,22 @@ h1 { font-size: clamp(24px, 5vw, 36px); line-height: 1.3; letter-spacing: -.045e
     <div class="stats"><div>점수 <strong id="score">0</strong></div><div class="level">레벨 <strong id="level">01</strong></div></div>
     <div class="time-label"><span>남은 시간</span><strong id="seconds">30.0 s</strong></div>
     <div class="time-track" role="progressbar" aria-label="남은 시간" aria-valuemin="0" aria-valuemax="30" id="time-track"><div id="time-fill"></div></div>
-    <p class="prompt">원이 더 많은 쪽을 선택하세요.</p>
-    <div class="boards">
-      <button class="board" id="left" aria-label="왼쪽 도형 선택"><svg viewBox="0 0 1 1" aria-hidden="true"></svg></button>
-      <button class="board" id="right" aria-label="오른쪽 도형 선택"><svg viewBox="0 0 1 1" aria-hidden="true"></svg></button>
+    <p class="prompt" id="prompt">드래그해서 돌려 보고, 구가 더 많은 쪽을 선택하세요.</p>
+    <div class="boards flat-boards" id="flat-boards" hidden>
+      <button class="board" id="flat-left" aria-label="왼쪽 도형 선택"><svg viewBox="0 0 1 1" aria-hidden="true"></svg></button>
+      <button class="board" id="flat-right" aria-label="오른쪽 도형 선택"><svg viewBox="0 0 1 1" aria-hidden="true"></svg></button>
     </div>
-    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+    <div class="boards" id="cube-boards" hidden>
+      <div class="cube-panel"><svg class="cube" id="cube-left" viewBox="0 0 320 320" tabindex="0" role="img" aria-label="왼쪽 정육면체. 드래그 또는 방향키로 회전, Home 키로 초기화"></svg><button class="board choice" id="left" aria-label="왼쪽 선택">왼쪽 선택</button></div>
+      <div class="cube-panel"><svg class="cube" id="cube-right" viewBox="0 0 320 320" tabindex="0" role="img" aria-label="오른쪽 정육면체. 드래그 또는 방향키로 회전, Home 키로 초기화"></svg><button class="board choice" id="right" aria-label="오른쪽 선택">오른쪽 선택</button></div>
+    </div>
+    <div class="play-footer"><div class="opacity-control" id="opacity-control"><label for="opacity">구 불투명도</label><input id="opacity" type="range" min="35" max="100" value="68" aria-label="구 불투명도"><span class="opacity-hint">뒤쪽 구 확인</span></div>
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div></div>
   </section>
   <section id="over" class="screen intro" hidden>
     <h1>게임 종료</h1>
     <div class="result"><span>최종 점수</span><strong id="final-score">0</strong></div>
-    <button class="primary" id="restart">다시 하기</button>
+    <div class="end-actions"><button class="primary" id="restart">다시 하기</button><button class="secondary" id="home">모드 선택</button></div>
   </section>
 </main>
 <aside class="rotate-notice" aria-label="가로 화면 안내">
@@ -185,90 +264,19 @@ exports.GAME_CONFIG = {
         { minScore: 10, count: [10, 16], difference: [1, 2] },
         { minScore: 20, count: [16, 25], difference: [1, 1] },
     ],
-    shape: { minRadius: .035, maxRadius: .25, minGap: .008, edgeGap: .012, targetArea: [.27, .38], layoutRetries: 16, maxPlacementAttempts: 200 },
+    circle: { minRadius: .035, maxRadius: .25, minGap: .008, edgeGap: .012, targetArea: [.27, .38], layoutRetries: 16, maxPlacementAttempts: 200 },
+    shape: { minRadius: .055, maxRadius: .24, minGap: .018, edgeGap: .025, targetVolume: [.10, .15], layoutRetries: 16, maxPlacementAttempts: 200 },
     transitionMs: 150,
 };
 
 },
-"core/difficulty-manager.js":function(require,module,exports){
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.getDifficulty = getDifficulty;
-const game_config_js_1 = require("../config/game-config.js");
-function getDifficulty(score) {
-    const index = game_config_js_1.GAME_CONFIG.difficulty.reduce((level, rule, i) => score >= rule.minScore ? i : level, 0);
-    return { level: index + 1, ...game_config_js_1.GAME_CONFIG.difficulty[index] };
-}
-
-},
-"core/game-controller.js":function(require,module,exports){
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.GameController = void 0;
-const game_config_js_1 = require("../config/game-config.js");
-const difficulty_manager_js_1 = require("./difficulty-manager.js");
-const stage_generator_js_1 = require("./stage-generator.js");
-const time_manager_js_1 = require("./time-manager.js");
-class GameController {
-    rng;
-    state = { phase: 'READY', score: 0, remaining: game_config_js_1.GAME_CONFIG.time.initialSeconds, level: 1, stage: null, feedback: null };
-    lastTime = 0;
-    transitionUntil = 0;
-    nextId = 0;
-    constructor(rng = Math.random) {
-        this.rng = rng;
-    }
-    get snapshot() { return this.state; }
-    start(now) {
-        if (this.state.phase !== 'READY' && this.state.phase !== 'GAME_OVER')
-            return this.state;
-        this.state = { phase: 'PLAYING', score: 0, remaining: game_config_js_1.GAME_CONFIG.time.initialSeconds, level: 1, stage: (0, stage_generator_js_1.generateStage)(0, ++this.nextId, this.rng), feedback: null };
-        this.lastTime = now;
-        return this.state;
-    }
-    tick(now) {
-        if (this.state.phase !== 'PLAYING' && this.state.phase !== 'STAGE_TRANSITION')
-            return this.state;
-        const effective = Math.max(now, this.lastTime);
-        const remaining = (0, time_manager_js_1.drain)(this.state.remaining, effective - this.lastTime);
-        this.lastTime = effective;
-        this.state = { ...this.state, remaining };
-        if (remaining <= 0)
-            this.end();
-        else if (this.state.phase === 'STAGE_TRANSITION' && effective >= this.transitionUntil)
-            this.state = { ...this.state, phase: 'PLAYING', stage: (0, stage_generator_js_1.generateStage)(this.state.score, ++this.nextId, this.rng), feedback: null };
-        return this.state;
-    }
-    choose(side, stageId, now) {
-        this.tick(now);
-        if (this.state.phase !== 'PLAYING' || !this.state.stage || this.state.stage.id !== stageId)
-            return this.state;
-        const correct = side === this.state.stage.answer, score = this.state.score + Number(correct);
-        const remaining = (0, time_manager_js_1.reward)(this.state.remaining, correct);
-        this.state = { ...this.state, score, remaining, level: (0, difficulty_manager_js_1.getDifficulty)(score).level, feedback: { correct, side }, phase: 'STAGE_TRANSITION' };
-        if (remaining <= 0)
-            this.end();
-        else
-            this.transitionUntil = this.lastTime + game_config_js_1.GAME_CONFIG.transitionMs;
-        return this.state;
-    }
-    end() { this.state = { ...this.state, phase: 'GAME_OVER', remaining: 0 }; }
-}
-exports.GameController = GameController;
-
-},
-"core/game-state.js":function(require,module,exports){
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-
-},
-"core/shape-generator.js":function(require,module,exports){
+"core/circle-generator.js":function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.fits = fits;
 exports.generateShapes = generateShapes;
 const game_config_js_1 = require("../config/game-config.js");
-const cfg = game_config_js_1.GAME_CONFIG.shape;
+const cfg = game_config_js_1.GAME_CONFIG.circle;
 const between = (rng, a, b) => a + (b - a) * rng();
 function fits(circle, others) {
     const { x, y, radius: r } = circle;
@@ -330,13 +338,162 @@ function generateShapes(count, rng = Math.random) {
 }
 
 },
+"core/difficulty-manager.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getDifficulty = getDifficulty;
+const game_config_js_1 = require("../config/game-config.js");
+function getDifficulty(score) {
+    const index = game_config_js_1.GAME_CONFIG.difficulty.reduce((level, rule, i) => score >= rule.minScore ? i : level, 0);
+    return { level: index + 1, ...game_config_js_1.GAME_CONFIG.difficulty[index] };
+}
+
+},
+"core/game-controller.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.GameController = void 0;
+const game_config_js_1 = require("../config/game-config.js");
+const difficulty_manager_js_1 = require("./difficulty-manager.js");
+const stage_generator_js_1 = require("./stage-generator.js");
+const time_manager_js_1 = require("./time-manager.js");
+class GameController {
+    rng;
+    state = { mode: '2d', phase: 'READY', score: 0, remaining: game_config_js_1.GAME_CONFIG.time.initialSeconds, level: 1, stage: null, feedback: null };
+    lastTime = 0;
+    transitionUntil = 0;
+    nextId = 0;
+    constructor(rng = Math.random) {
+        this.rng = rng;
+    }
+    get snapshot() { return this.state; }
+    start(now, mode = this.state.mode) {
+        if (this.state.phase !== 'READY' && this.state.phase !== 'GAME_OVER')
+            return this.state;
+        this.state = { mode, phase: 'PLAYING', score: 0, remaining: game_config_js_1.GAME_CONFIG.time.initialSeconds, level: 1, stage: (0, stage_generator_js_1.generateStage)(0, ++this.nextId, this.rng, mode), feedback: null };
+        this.lastTime = now;
+        return this.state;
+    }
+    tick(now) {
+        if (this.state.phase !== 'PLAYING' && this.state.phase !== 'STAGE_TRANSITION')
+            return this.state;
+        const effective = Math.max(now, this.lastTime);
+        const remaining = (0, time_manager_js_1.drain)(this.state.remaining, effective - this.lastTime);
+        this.lastTime = effective;
+        this.state = { ...this.state, remaining };
+        if (remaining <= 0)
+            this.end();
+        else if (this.state.phase === 'STAGE_TRANSITION' && effective >= this.transitionUntil)
+            this.state = { ...this.state, phase: 'PLAYING', stage: (0, stage_generator_js_1.generateStage)(this.state.score, ++this.nextId, this.rng, this.state.mode), feedback: null };
+        return this.state;
+    }
+    choose(side, stageId, now) {
+        this.tick(now);
+        if (this.state.phase !== 'PLAYING' || !this.state.stage || this.state.stage.id !== stageId)
+            return this.state;
+        const correct = side === this.state.stage.answer, score = this.state.score + Number(correct);
+        const remaining = (0, time_manager_js_1.reward)(this.state.remaining, correct);
+        this.state = { ...this.state, score, remaining, level: (0, difficulty_manager_js_1.getDifficulty)(score).level, feedback: { correct, side }, phase: 'STAGE_TRANSITION' };
+        if (remaining <= 0)
+            this.end();
+        else
+            this.transitionUntil = this.lastTime + game_config_js_1.GAME_CONFIG.transitionMs;
+        return this.state;
+    }
+    home() {
+        if (this.state.phase === 'GAME_OVER')
+            this.state = { mode: this.state.mode, phase: 'READY', score: 0, remaining: game_config_js_1.GAME_CONFIG.time.initialSeconds, level: 1, stage: null, feedback: null };
+        return this.state;
+    }
+    end() { this.state = { ...this.state, phase: 'GAME_OVER', remaining: 0 }; }
+}
+exports.GameController = GameController;
+
+},
+"core/game-state.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+
+},
+"core/shape-generator.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.volume = void 0;
+exports.fits = fits;
+exports.generateShapes = generateShapes;
+const game_config_js_1 = require("../config/game-config.js");
+const cfg = game_config_js_1.GAME_CONFIG.shape;
+const between = (rng, a, b) => a + (b - a) * rng();
+const volume = (r) => 4 * Math.PI * r ** 3 / 3;
+exports.volume = volume;
+function fits(s, others) {
+    const { x, y, z, radius: r } = s;
+    return r >= cfg.minRadius && r <= cfg.maxRadius && [x, y, z].every(v => v - r >= cfg.edgeGap - 1e-10 && v + r <= 1 - cfg.edgeGap + 1e-10) && others.every(o => Math.hypot(x - o.x, y - o.y, z - o.z) >= r + o.radius + cfg.minGap - 1e-10);
+}
+function radiiFor(count, target, rng) {
+    const weights = Array.from({ length: count }, () => between(rng, .72, 1.28));
+    const radii = (scale) => weights.map(w => Math.min(cfg.maxRadius, Math.max(cfg.minRadius, w * scale)));
+    let low = 0, high = 1;
+    for (let i = 0; i < 32; i++) {
+        const mid = (low + high) / 2;
+        if (radii(mid).reduce((a, r) => a + (0, exports.volume)(r), 0) < target)
+            low = mid;
+        else
+            high = mid;
+    }
+    return radii((low + high) / 2).sort((a, b) => b - a);
+}
+function fallback(count, rng) {
+    const n = Math.ceil(Math.cbrt(count)), cell = (1 - 2 * cfg.edgeGap) / n;
+    const maxR = Math.min(cfg.maxRadius, cell * .45 - cfg.minGap / 2);
+    if (maxR < cfg.minRadius)
+        throw new Error('Sphere count exceeds packing capacity');
+    const slots = Array.from({ length: n ** 3 }, (_, i) => i);
+    for (let i = slots.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [slots[i], slots[j]] = [slots[j], slots[i]];
+    }
+    return slots.slice(0, count).map(i => {
+        const radius = between(rng, Math.max(cfg.minRadius, maxR * .72), maxR), wiggle = cell / 2 - radius - cfg.minGap / 2;
+        const coordinate = (v) => cfg.edgeGap + (v + .5) * cell + between(rng, -wiggle, wiggle);
+        return { type: 'sphere', x: coordinate(i % n), y: coordinate(Math.floor(i / n) % n), z: coordinate(Math.floor(i / (n * n))), radius };
+    });
+}
+function generateShapes(count, rng = Math.random) {
+    if (!Number.isInteger(count) || count < 1)
+        throw new Error('Invalid sphere count');
+    const target = between(rng, ...cfg.targetVolume);
+    for (let retry = 0; retry < cfg.layoutRetries; retry++) {
+        const result = [];
+        for (const radius of radiiFor(count, target, rng)) {
+            let placed = false;
+            for (let attempt = 0; attempt < cfg.maxPlacementAttempts; attempt++) {
+                const edge = radius + cfg.edgeGap;
+                const s = { type: 'sphere', x: between(rng, edge, 1 - edge), y: between(rng, edge, 1 - edge), z: between(rng, edge, 1 - edge), radius };
+                if (fits(s, result)) {
+                    result.push(s);
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed)
+                break;
+        }
+        if (result.length === count)
+            return result;
+    }
+    return fallback(count, rng);
+}
+
+},
 "core/stage-generator.js":function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.generateStage = generateStage;
 const difficulty_manager_js_1 = require("./difficulty-manager.js");
 const shape_generator_js_1 = require("./shape-generator.js");
-function generateStage(score, id, rng = Math.random) {
+const circle_generator_js_1 = require("./circle-generator.js");
+function generateStage(score, id, rng = Math.random, mode = '2d') {
     const { count: [min, max], difference: [minDiff, maxDiff] } = (0, difficulty_manager_js_1.getDifficulty)(score);
     const pairs = [];
     for (let a = min; a <= max; a++)
@@ -347,7 +504,8 @@ function generateStage(score, id, rng = Math.random) {
         throw new Error('Invalid difficulty: no valid count pairs');
     const [small, large] = pairs[Math.floor(rng() * pairs.length)];
     const answer = rng() < .5 ? 'left' : 'right';
-    return { id, answer, left: (0, shape_generator_js_1.generateShapes)(answer === 'left' ? large : small, rng), right: (0, shape_generator_js_1.generateShapes)(answer === 'right' ? large : small, rng) };
+    const generate = mode === '2d' ? circle_generator_js_1.generateShapes : shape_generator_js_1.generateShapes;
+    return { id, answer, left: generate(answer === 'left' ? large : small, rng), right: generate(answer === 'right' ? large : small, rng) };
 }
 
 },
@@ -382,12 +540,94 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { game.tick(performance.now()); refresh(); });
 
 },
+"ui/cube-view.js":function(require,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.CubeView = void 0;
+const NS = 'http://www.w3.org/2000/svg';
+const node = (tag, attrs = {}) => { const el = document.createElementNS(NS, tag); for (const [key, value] of Object.entries(attrs))
+    el.setAttribute(key, String(value)); return el; };
+const mul = (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2], a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
+const axis = (x, y, z, angle) => [Math.cos(angle / 2), x * Math.sin(angle / 2), y * Math.sin(angle / 2), z * Math.sin(angle / 2)];
+const initial = () => mul(axis(1, 0, 0, .40), axis(0, 1, 0, -.58));
+const rotate = (q, v) => { const p = mul(mul(q, [0, ...v]), [q[0], -q[1], -q[2], -q[3]]); return [p[1], p[2], p[3]]; };
+const vertices = Array.from({ length: 8 }, (_, i) => [(i & 1) - .5, ((i >> 1) & 1) - .5, ((i >> 2) & 1) - .5]);
+const faces = [{ ids: [0, 2, 6, 4], normal: [-1, 0, 0] }, { ids: [1, 3, 7, 5], normal: [1, 0, 0] }, { ids: [0, 1, 5, 4], normal: [0, -1, 0] }, { ids: [2, 3, 7, 6], normal: [0, 1, 0] }, { ids: [0, 1, 3, 2], normal: [0, 0, -1] }, { ids: [4, 5, 7, 6], normal: [0, 0, 1] }];
+const edges = vertices.flatMap((_, i) => [1, 2, 4].filter(bit => !(i & bit)).map(bit => [i, i | bit]));
+const project = (v) => [160 + v[0] * 174, 160 - v[1] * 174, v[2]];
+class CubeView {
+    svg;
+    q = initial();
+    shapes = [];
+    pointer = null;
+    x = 0;
+    y = 0;
+    enabled = true;
+    rear = node('g');
+    balls = node('g');
+    front = node('g');
+    gradientId;
+    constructor(svg, id) {
+        this.svg = svg;
+        this.gradientId = `ball-${id}`;
+        const defs = node('defs'), gradient = node('radialGradient', { id: this.gradientId, cx: '32%', cy: '26%', r: '78%' });
+        gradient.append(node('stop', { offset: '0%', 'stop-color': '#bce7dc' }), node('stop', { offset: '42%', 'stop-color': '#70b5a8' }), node('stop', { offset: '100%', 'stop-color': '#317f7c' }));
+        defs.append(gradient);
+        svg.append(defs, this.rear, this.balls, this.front);
+        svg.addEventListener('pointerdown', e => { if (!this.enabled || this.pointer !== null || e.button !== 0)
+            return; this.pointer = e.pointerId; this.x = e.clientX; this.y = e.clientY; svg.setPointerCapture(e.pointerId); svg.classList.add('dragging'); });
+        svg.addEventListener('pointermove', e => { if (e.pointerId !== this.pointer)
+            return; const factor = 3.8 / Math.max(1, svg.getBoundingClientRect().width); this.turn((e.clientX - this.x) * factor, (e.clientY - this.y) * factor); this.x = e.clientX; this.y = e.clientY; });
+        const finish = (e) => { if (e.pointerId === this.pointer)
+            this.cancel(); };
+        svg.addEventListener('pointerup', finish);
+        svg.addEventListener('pointercancel', finish);
+        svg.addEventListener('lostpointercapture', finish);
+        svg.addEventListener('keydown', e => { if (!this.enabled)
+            return; const d = .20; if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(e.key)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.key === 'Home') {
+                this.q = initial();
+                this.render();
+            }
+            else
+                this.turn(e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0, e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0);
+        } });
+    }
+    cancel() { const p = this.pointer; this.pointer = null; this.svg.classList.remove('dragging'); if (p !== null && this.svg.hasPointerCapture(p))
+        this.svg.releasePointerCapture(p); }
+    setEnabled(enabled) { this.enabled = enabled; if (!enabled)
+        this.cancel(); }
+    setShapes(shapes) { this.cancel(); this.shapes = shapes; this.q = initial(); this.render(); }
+    setOpacity(opacity) { this.balls.style.setProperty('--ball-opacity', String(opacity)); }
+    turn(dx, dy) { const q = mul(axis(1, 0, 0, dy), mul(axis(0, 1, 0, dx), this.q)); const n = Math.hypot(...q); this.q = [q[0] / n, q[1] / n, q[2] / n, q[3] / n]; this.render(); }
+    render() {
+        const p = vertices.map(v => project(rotate(this.q, v)));
+        const visible = faces.map(f => rotate(this.q, f.normal)[2] > 1e-7);
+        const faceNodes = faces.map((f, i) => node('polygon', { points: f.ids.map(j => `${p[j][0]},${p[j][1]}`).join(' '), fill: visible[i] ? '#e1f5ed' : '#c1e2d6', 'fill-opacity': visible[i] ? .055 : .14 }));
+        const back = [], fore = [];
+        for (const [a, b] of edges) {
+            const front = faces.some((f, i) => visible[i] && f.ids.includes(a) && f.ids.includes(b));
+            const line = node('line', { x1: p[a][0], y1: p[a][1], x2: p[b][0], y2: p[b][1], stroke: front ? '#658f85' : '#8baaa2', 'stroke-width': front ? 1.65 : 1.1, 'stroke-opacity': front ? .96 : .64, 'stroke-dasharray': front ? 'none' : '4 4', 'stroke-linecap': 'round' });
+            (front ? fore : back).push(line);
+        }
+        this.rear.replaceChildren(...faceNodes.filter((_, i) => !visible[i]), ...back);
+        const balls = this.shapes.map(s => ({ p: project(rotate(this.q, [s.x - .5, s.y - .5, s.z - .5])), r: s.radius * 174 })).sort((a, b) => a.p[2] - b.p[2]);
+        this.balls.replaceChildren(...balls.map(({ p, r }) => node('circle', { class: 'sphere', cx: p[0], cy: p[1], r, fill: `url(#${this.gradientId})`, stroke: '#296f6c', 'stroke-width': 1.25 })));
+        this.front.replaceChildren(...faceNodes.filter((_, i) => visible[i]), ...fore);
+    }
+}
+exports.CubeView = CubeView;
+
+},
 "ui/game-renderer.js":function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GameRenderer = void 0;
 exports.element = element;
 const game_config_js_1 = require("../config/game-config.js");
+const cube_view_js_1 = require("./cube-view.js");
 function element(id) { const result = document.getElementById(id); if (!result)
     throw new Error(`Missing element ${id}`); return result; }
 class GameRenderer {
@@ -395,7 +635,11 @@ class GameRenderer {
     previousPhase = null;
     previousFeedback = null;
     boards = { left: element('left'), right: element('right') };
-    constructor() { element('reward-label').textContent = `+${game_config_js_1.GAME_CONFIG.time.correctRewardSeconds}초`; element('penalty-label').textContent = `−${game_config_js_1.GAME_CONFIG.time.incorrectPenaltySeconds}초`; element('time-track').setAttribute('aria-valuemax', String(game_config_js_1.GAME_CONFIG.time.maxSeconds)); }
+    flatBoards = { left: element('flat-left'), right: element('flat-right') };
+    previousMode = null;
+    cubes = { left: new cube_view_js_1.CubeView(document.querySelector('#cube-left'), 'left'), right: new cube_view_js_1.CubeView(document.querySelector('#cube-right'), 'right') };
+    constructor() { const slider = element('opacity'); const update = () => { for (const cube of Object.values(this.cubes))
+        cube.setOpacity(Number(slider.value) / 100); }; slider.addEventListener('input', update); update(); element('reward-label').textContent = `+${game_config_js_1.GAME_CONFIG.time.correctRewardSeconds}초`; element('penalty-label').textContent = `−${game_config_js_1.GAME_CONFIG.time.incorrectPenaltySeconds}초`; element('time-track').setAttribute('aria-valuemax', String(game_config_js_1.GAME_CONFIG.time.maxSeconds)); }
     render(state) {
         const active = state.phase === 'PLAYING' || state.phase === 'STAGE_TRANSITION';
         if (state.phase !== this.previousPhase) {
@@ -408,8 +652,21 @@ class GameRenderer {
             }
             this.previousPhase = state.phase;
         }
-        if (!active)
+        const is3d = state.mode === '3d';
+        if (state.mode !== this.previousMode) {
+            element('mode-badge').textContent = state.mode.toUpperCase();
+            element('prompt').textContent = is3d ? '드래그해서 돌려 보고, 구가 더 많은 쪽을 선택하세요.' : '원이 더 많은 쪽을 선택하세요.';
+            element('flat-boards').hidden = is3d;
+            element('cube-boards').hidden = !is3d;
+            element('opacity-control').hidden = !is3d;
+            this.previousMode = state.mode;
+        }
+        element('mode-badge').hidden = state.phase === 'READY';
+        if (!active) {
+            for (const cube of Object.values(this.cubes))
+                cube.setEnabled(false);
             return;
+        }
         const score = String(state.score), level = String(state.level).padStart(2, '0'), seconds = `${state.remaining.toFixed(1)} s`;
         for (const [id, value] of [['score', score], ['level', level], ['seconds', seconds]]) {
             const node = element(id);
@@ -422,11 +679,12 @@ class GameRenderer {
         track.setAttribute('aria-valuenow', state.remaining.toFixed(1));
         if (state.stage && state.stage.id !== this.stageId) {
             this.stageId = state.stage.id;
-            this.draw('left', state.stage.left, state.stage.id);
-            this.draw('right', state.stage.right, state.stage.id);
+            this.draw('left', state.stage.left, state.mode);
+            this.draw('right', state.stage.right, state.mode);
         }
         for (const side of ['left', 'right']) {
-            const board = this.boards[side];
+            const board = is3d ? this.boards[side] : this.flatBoards[side];
+            this.cubes[side].setEnabled(is3d && state.phase === 'PLAYING');
             board.disabled = state.phase !== 'PLAYING';
             board.classList.toggle('correct', state.feedback?.side === side && state.feedback.correct);
             board.classList.toggle('incorrect', state.feedback?.side === side && !state.feedback.correct);
@@ -438,18 +696,13 @@ class GameRenderer {
             this.previousFeedback = state.feedback;
         }
     }
-    draw(side, shapes, stageId) {
-        const svg = this.boards[side].querySelector('svg');
-        const ns = 'http://www.w3.org/2000/svg';
-        const nodes = shapes.map(shape => {
-            const circle = document.createElementNS(ns, 'circle');
-            circle.setAttribute('cx', String(shape.x));
-            circle.setAttribute('cy', String(shape.y));
-            circle.setAttribute('r', String(shape.radius));
-            circle.setAttribute('class', 'shape-flat');
-            return circle;
-        });
-        svg.replaceChildren(...nodes);
+    draw(side, shapes, mode) {
+        if (mode === '3d') {
+            this.cubes[side].setShapes(shapes.filter((s) => s.type === 'sphere'));
+            return;
+        }
+        const svg = this.flatBoards[side].querySelector('svg');
+        svg.replaceChildren(...shapes.map(s => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', String(s.x)); c.setAttribute('cy', String(s.y)); c.setAttribute('r', String(s.radius)); c.setAttribute('class', 'shape-flat'); return c; }));
     }
 }
 exports.GameRenderer = GameRenderer;
@@ -470,20 +723,34 @@ function bindInput(game, renderer, refresh) {
         toggle.setAttribute('aria-pressed', String(sound.isEnabled));
         toggle.title = sound.isEnabled ? '효과음 끄기' : '효과음 켜기';
     });
-    const start = () => { sound.unlock(); game.start(performance.now()); refresh(); };
-    (0, game_renderer_js_1.element)('start').addEventListener('click', start);
-    (0, game_renderer_js_1.element)('restart').addEventListener('click', start);
+    const start = (mode) => { sound.unlock(); game.start(performance.now(), mode); refresh(); };
+    (0, game_renderer_js_1.element)('start').addEventListener('click', () => start(document.querySelector('input[name=game-mode]:checked').value === '3d' ? '3d' : '2d'));
+    (0, game_renderer_js_1.element)('restart').addEventListener('click', () => start(game.snapshot.mode));
+    (0, game_renderer_js_1.element)('home').addEventListener('click', () => { game.home(); refresh(); (0, game_renderer_js_1.element)('start').focus(); });
     const choose = (side, id) => { if (id === undefined || portraitMobile.matches)
         return; const previous = game.snapshot.feedback; const state = game.choose(side, id, performance.now()); if (state.feedback && state.feedback !== previous)
         sound.play(state.feedback.correct); refresh(); };
-    for (const side of ['left', 'right']) {
-        const board = renderer.boards[side];
-        let pointerStage;
-        board.addEventListener('pointerdown', () => { pointerStage = game.snapshot.stage?.id; });
-        board.addEventListener('pointercancel', () => { pointerStage = undefined; });
-        board.addEventListener('click', event => { choose(side, event.detail === 0 ? game.snapshot.stage?.id : pointerStage); pointerStage = undefined; });
-    }
-    window.addEventListener('keydown', event => { if (event.repeat || event.altKey || event.ctrlKey || event.metaKey)
+    for (const mode of ['2d', '3d'])
+        for (const side of ['left', 'right']) {
+            const board = (mode === '3d' ? renderer.boards : renderer.flatBoards)[side];
+            let pointerStage;
+            board.addEventListener('pointerdown', () => { pointerStage = game.snapshot.mode === mode ? game.snapshot.stage?.id : undefined; });
+            board.addEventListener('pointerup', event => {
+                if (event.pointerType !== 'touch' || game.snapshot.mode !== mode)
+                    return;
+                const rect = board.getBoundingClientRect();
+                if (event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom)
+                    choose(side, pointerStage);
+            });
+            board.addEventListener('pointercancel', () => { pointerStage = undefined; });
+            board.addEventListener('click', event => {
+                if (game.snapshot.mode !== mode)
+                    return;
+                choose(side, event.detail === 0 ? game.snapshot.stage?.id : pointerStage);
+                pointerStage = undefined;
+            });
+        }
+    window.addEventListener('keydown', event => { if ((event.target instanceof HTMLInputElement) || event.repeat || event.altKey || event.ctrlKey || event.metaKey)
         return; const side = event.key === 'ArrowLeft' || event.key === '1' ? 'left' : event.key === 'ArrowRight' || event.key === '2' ? 'right' : null; if (side && game.snapshot.phase === 'PLAYING') {
         event.preventDefault();
         choose(side, game.snapshot.stage?.id);
@@ -565,5 +832,6 @@ class SoundPlayer {
 exports.SoundPlayer = SoundPlayer;
 
 }},cache={};function load(id){if(cache[id])return cache[id].exports;const m={exports:{}};cache[id]=m;modules[id](p=>{const parts=id.split('/');parts.pop();for(const bit of p.split('/')){if(bit==='..')parts.pop();else if(bit!=='.')parts.push(bit);}return load(parts.join('/'));},m,m.exports);return m.exports;}load('main.js');})();</script>
+<script src="./register.js" defer></script>
 </body>
 </html>

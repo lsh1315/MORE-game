@@ -1,6 +1,6 @@
 const SCOPE = self.registration.scope;
 const PREFIX = `more-game:${SCOPE}:`;
-const CACHE = PREFIX + "9abb08debbdb8409";
+const CACHE = PREFIX + "unified-9b8934ec7cc18ddf";
 const FILES = ["icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","manifest.webmanifest","register.js"].map(file => new URL(file, SCOPE).href);
 const INDEX = new URL('index.html', SCOPE).href;
 const ROOT = new URL('./', SCOPE).href;
